@@ -39,7 +39,7 @@ export const env = {
   redis: {
     host: parsed.REDIS_HOST,
     port: parsed.REDIS_PORT,
-    pass: parsed.REDIS_PASS,
+    password: parsed.REDIS_PASS,
   },
 
   jwt: {

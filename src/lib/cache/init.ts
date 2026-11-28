@@ -6,5 +6,5 @@ import { env } from "../config/env.js";
 export const cacheProvider: CacheProvider = new RedisCacheProvider({
   host: env.redis.host,
   port: env.redis.port,
-  password: env.redis.pass,
+  password: env.redis.password,
 });
