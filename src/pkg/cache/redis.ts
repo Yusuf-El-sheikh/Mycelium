@@ -33,11 +33,36 @@ export class RedisCacheProvider implements CacheProvider {
     return await this.client.get(key);
   }
 
+  async smembers(key: string): Promise<string[]> {
+    return await this.client.smembers(key);
+  }
+
   async set(key: string, value: string, ttlSeconds: number): Promise<void> {
     await this.client.set(key, value, "EX", ttlSeconds);
   }
 
+  async sadd(key: string, member: string, ttlSeconds: number): Promise<void> {
+    const results = await this.client.multi().sadd(key, member).expire(key, ttlSeconds).exec();
+    
+    if (!results) throw new Error("Redis transaction aborted (sadd/expire)");
+    for (const [error] of results) {
+      if (error) throw error;
+    }
+  }
+
   async del(key: string): Promise<void> {
     await this.client.del(key);
+  }
+
+  async srem(key: string, member: string): Promise<void> {
+    await this.client.srem(key, member);
+  }
+
+  async incr(key: string, ttlSeconds: number): Promise<number> {
+    const count: number = await this.client.incr(key);
+    if (count === 1 || (await this.client.ttl(key)) === -1) {
+      await this.client.expire(key, ttlSeconds);
+    }
+    return count;
   }
 }
