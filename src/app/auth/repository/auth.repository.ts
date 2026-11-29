@@ -6,7 +6,7 @@ export type OtpPurpose = "verify" | "reset";
 export class AuthRepository {
     constructor(private readonly cache: CacheProvider) { }
 
-    // ---- key builders (the only place key formats live) ----
+    // key builders (the only place key formats live)
     private otpKey(purpose: OtpPurpose, email: string): string {
         return `otp:${purpose}:${email}`;
     }
@@ -27,7 +27,7 @@ export class AuthRepository {
         return `sessions:${userId}`;
     }
 
-    // ---- OTP ----
+    // OTP
     async saveOtp(purpose: OtpPurpose, email: string, hashedOtp: string, ttlSeconds: number): Promise<void> {
         await this.cache.set(this.otpKey(purpose, email), hashedOtp, ttlSeconds);
     }
@@ -40,7 +40,7 @@ export class AuthRepository {
         await this.cache.del(this.otpKey(purpose, email));
     }
 
-    // ---- OTP attempts ----
+    // OTP attempts
     async incrementAttempts(purpose: OtpPurpose, email: string, ttlSeconds: number): Promise<number> {
         return await this.cache.incr(this.attemptsKey(purpose, email), ttlSeconds);
     }
@@ -49,7 +49,7 @@ export class AuthRepository {
         await this.cache.del(this.attemptsKey(purpose, email));
     }
 
-    // ---- resend cooldown ----
+    // resend cooldown
     async setCooldown(purpose: OtpPurpose, email: string, ttlSeconds: number): Promise<void> {
         await this.cache.set(this.cooldownKey(purpose, email), "1", ttlSeconds);
     }
@@ -58,7 +58,7 @@ export class AuthRepository {
         return (await this.cache.get(this.cooldownKey(purpose, email))) !== null;
     }
 
-    // ---- refresh sessions ----
+    // refresh sessions
     async saveSession(userId: string, tokenId: string, tokenHash: string, ttlSeconds: number): Promise<void> {
         await this.cache.set(this.sessionKey(userId, tokenId), tokenHash, ttlSeconds);
         await this.cache.sadd(this.sessionsSetKey(userId), tokenId, ttlSeconds);
