@@ -5,4 +5,4 @@ import { userRouter } from "./app/user/route.js";
 export const router = Router();
 
 router.use("/auth", authRouter);
-router.use("user", userRouter);
+router.use("/user", userRouter);

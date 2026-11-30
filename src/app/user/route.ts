@@ -15,15 +15,15 @@ export const userRouter = Router();
 
 userRouter.use(guard);
 
-// static paths (/me, /search, /suggestions) must be declared before "/:id"
-userRouter.get("/me", userController.getMe);
-userRouter.patch("/me", userController.updateMe);
-userRouter.patch("/me/privacy", userController.setPrivacy); 
+// static paths first
 userRouter.get("/search", userController.search);
 userRouter.get("/suggestions", userController.getSuggestions);
-userRouter.get("/:id", userController.getProfile);
-userRouter.post("/:id/follow", userController.follow);
-userRouter.delete("/:id/follow", userController.unfollow);
+userRouter.get("/me", userController.getMe);
+userRouter.patch("/me", userController.updateMe);
+userRouter.patch("/me/privacy", userController.setPrivacy);
 userRouter.get("/me/requests", userController.getPendingRequests);
 userRouter.post("/me/requests/:id/accept", userController.acceptRequest);
 userRouter.delete("/me/requests/:id", userController.declineRequest);
+userRouter.get("/:id", userController.getProfile);
+userRouter.post("/:id/follow", userController.follow);
+userRouter.delete("/:id/follow", userController.unfollow);
