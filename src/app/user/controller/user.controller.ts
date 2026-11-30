@@ -52,7 +52,7 @@ export class UserController {
         }
     }
 
-    suggestions = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    getSuggestions = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
             const dto = validateBody(paginationDto, req.body);
             const results = await this.userService.getSuggestions(req.user!.sub!, dto.limit);
