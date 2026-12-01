@@ -24,9 +24,12 @@ import {
     signRefreshToken,
     verifyRefreshToken,
 } from "../utils/auth.utils.js";
+import { OAuth2Client, TokenPayload } from "google-auth-library";
+import { Provider } from "../../user/enum/user.enum.js";
 
 const OTP_MAX_ATTEMPTS = 5;
 const OTP_RESEND_COOLDOWN = 60; // seconds
+const oAuth2Client = new OAuth2Client(env.google.clientId);
 
 export interface Tokens {
     accessToken: string;
@@ -71,6 +74,46 @@ export class AuthService {
         }
 
         await this.sendOtpWithCooldown("verify", dto.email);
+    }
+
+    async googleAuth(googleIdToken: string): Promise<Tokens> {
+        let payload: TokenPayload | undefined;
+
+        try {
+            const ticket = await oAuth2Client.verifyIdToken({ idToken: googleIdToken, audience: env.google.clientId });
+            payload = ticket.getPayload();
+        } catch (error) {
+            throw new AppError("Invalid action: User could not be authenticated", 401);
+        }
+
+        if (payload === undefined || !payload.email_verified || payload.sub === undefined || !payload.email) {
+            throw new AppError("Invalid action: User could not be authenticated", 401);
+        }
+
+        const googleIdFound = await this.userRepository.findByGoogleId(payload.sub);
+
+        if (googleIdFound) {
+            return this.issueTokens(String(googleIdFound._id));
+        }
+
+        const emailFound = await this.userRepository.findByEmail(payload.email);
+
+        if (emailFound) {
+            // link the google account; the repo drops the password only if the local account was never verified
+            await this.userRepository.linkGoogle(emailFound._id, payload.sub, emailFound.isEmailVerified === false);
+            return this.issueTokens(String(emailFound._id));
+        }
+
+        const created = await this.userRepository.create({
+            userName: payload.name ?? payload.email.split("@")[0],
+            email: payload.email,
+            googleId: payload.sub,
+            provider: Provider.GOOGLE,
+            isEmailVerified: true,
+        });
+
+        return this.issueTokens(String(created._id));
+
     }
 
     async verifyEmail(dto: VerifyEmailDto): Promise<void> {

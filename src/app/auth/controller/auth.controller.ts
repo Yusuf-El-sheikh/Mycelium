@@ -11,6 +11,7 @@ import {
     resendOtpDto,
     forgotPasswordDto,
     resetPasswordDto,
+    googleAuthDto,
 } from "../dto/auth.dto.js";
 
 export class AuthController {
@@ -21,6 +22,17 @@ export class AuthController {
             const dto = validateBody(registerDto, req.body);
             await this.authService.register(dto);
             res.status(201).json({ message: "Registered. Check your email for the verification code." });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    google = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const dto = validateBody(googleAuthDto, req.body);
+            const tokens = await this.authService.googleAuth(dto.idToken);
+            this.setAuthCookies(res, tokens);
+            res.status(200).json({ message: "Logged in" });
         } catch (error) {
             next(error);
         }

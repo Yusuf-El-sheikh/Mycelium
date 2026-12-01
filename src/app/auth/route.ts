@@ -16,6 +16,7 @@ authRouter.post("/register", authController.register);
 authRouter.post("/verify-email", authController.verifyEmail);
 authRouter.post("/resend-otp", authController.resendOtp);
 authRouter.post("/login", authController.login);
+authRouter.post("/google", authController.google);
 authRouter.post("/refresh", authController.refresh);
 authRouter.post("/logout", authController.logout);
 authRouter.post("/forgot-password", authController.forgotPassword);

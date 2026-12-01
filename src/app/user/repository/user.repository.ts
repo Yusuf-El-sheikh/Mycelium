@@ -1,7 +1,8 @@
-import type { HydratedDocument, Types, UpdateResult } from "mongoose";
+import type { HydratedDocument, Types, UpdateResult, UpdateQuery } from "mongoose";
 import { AbstractRepository } from "../../../lib/db/abstract.repository.js";
 import type { IUser } from "../interface/user.interface.js"
 import { UserModel } from "../model/user.model.js"
+import { Provider } from "../enum/user.enum.js";
 
 export class UserRepository extends AbstractRepository<IUser> {
 
@@ -15,6 +16,17 @@ export class UserRepository extends AbstractRepository<IUser> {
 
     async findByGoogleId(googleId: string): Promise<HydratedDocument<IUser> | null> {
         return await this.findOne({ googleId: googleId, isDeleted: false });
+    }
+
+    async linkGoogle(id: Types.ObjectId | string, googleId: string, clearPassword: boolean): Promise<UpdateResult> {
+        const update: UpdateQuery<IUser> = clearPassword
+            ? {
+                $set: { googleId, isEmailVerified: true, provider: Provider.GOOGLE },
+                $unset: { password: 1 },
+            }
+            : { $set: { googleId, isEmailVerified: true } };
+
+        return await this.updateOne({ _id: id, isDeleted: false }, update);
     }
 
     async markEmailVerified(id: Types.ObjectId | string): Promise<UpdateResult> {
