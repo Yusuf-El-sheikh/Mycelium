@@ -2,8 +2,7 @@ import { fileTypeFromBuffer } from "file-type";
 import fs from "node:fs/promises";
 import type { NextFunction, Request, Response } from "express";
 import { AppError } from "../error/app.error.js";
-
-const MAX_SIZE = 5 * 1024 * 1024;
+import { MAX_SIZE } from "./media.constants.js";
 
 // Middleware to validate file type by magic number (file signatures)
 export const fileValidation = (
