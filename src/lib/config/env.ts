@@ -25,6 +25,11 @@ const schema = z.object({
 
   MAILJET_API_KEY: z.string().trim(),
   MAILJET_SECRET: z.string().trim(),
+
+  S3_REGION: z.string().trim(),
+  S3_BUCKET: z.string().trim(),
+  S3_ACCESS_KEY_ID: z.string().trim(),
+  S3_SECRET_ACCESS_KEY: z.string().trim(),
 });
 
 const parsed = schema.parse(process.env); //check if process.env matches the schema
@@ -62,5 +67,14 @@ export const env = {
     apiKey: parsed.MAILJET_API_KEY,
     secretKey: parsed.MAILJET_SECRET,
     fromEmail: parsed.EMAIL,
+  },
+
+  aws: {
+    s3: {
+      region: parsed.S3_REGION,
+      bucket: parsed.S3_BUCKET,
+      accessKey: parsed.S3_ACCESS_KEY_ID,
+      secret: parsed.S3_SECRET_ACCESS_KEY,
+    },
   },
 };
