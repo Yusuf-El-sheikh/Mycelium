@@ -8,6 +8,7 @@ import {
     searchDto,
     userIdParamDto
 } from "../dto/user.dto.js";
+import { AppError } from "../../../lib/error/app.error.js";
 
 export class UserController {
     constructor(private readonly userService: UserService) { }
@@ -121,4 +122,16 @@ export class UserController {
             next(error);
         }
     };
+
+    updateProfilePicture = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            if(!req.file || !req.file.buffer){
+                throw new AppError("Invalid action: No file uploaded", 400);
+            }
+            const profile = await this.userService.updateProfilePicture(req.user!.sub!, req.file.buffer);
+            res.status(200).json(profile);
+        } catch (error) {
+            next(error);
+        }
+    }
 }

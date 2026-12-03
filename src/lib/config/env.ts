@@ -73,7 +73,7 @@ export const env = {
     s3: {
       region: parsed.S3_REGION,
       bucket: parsed.S3_BUCKET,
-      accessKey: parsed.S3_ACCESS_KEY_ID,
+      accessKeyId: parsed.S3_ACCESS_KEY_ID,
       secret: parsed.S3_SECRET_ACCESS_KEY,
     },
   },

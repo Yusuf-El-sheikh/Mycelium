@@ -1,9 +1,10 @@
 // src/app/user/service/user.service.ts
+import crypto from "node:crypto";
 import { AppError } from "../../../lib/error/app.error.js";
 import { FollowStatus } from "../../follow/enum/follow.enum.js";
 import type { FollowRepository } from "../../follow/repository/follow.repository.js";
 import type { UserRepository } from "../repository/user.repository.js";
-import type { UpdateProfileDto, PaginationDto, SearchDto } from "../dto/user.dto.js";
+import { type UpdateProfileDto, type PaginationDto, type SearchDto } from "../dto/user.dto.js";
 import {
   toOwnProfile,
   toPublicProfile,
@@ -12,12 +13,16 @@ import {
   toSkip,
   isDuplicateKeyError,
 } from "../utils/user.utils.js";
+import { fileTypeFromBuffer } from "file-type";
+import type { StorageProvider, UploadInput } from "../../../pkg/storage/storage.provider.js";
+import { logger } from "../../../pkg/logger/logger.js";
 
 export class UserService {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly followRepository: FollowRepository,
-  ) {}
+    private readonly storageProvider: StorageProvider
+  ) { }
 
   // profile
 
@@ -137,6 +142,47 @@ export class UserService {
     }
 
     return [...suggested, ...popular].map(toUserSummary);
+  }
+
+  // upload
+
+  async updateProfilePicture(userId: string, buffer: Buffer) {
+    const user = await this.findActiveOrThrow(userId);
+    const fileType = await fileTypeFromBuffer(buffer);
+    if (!fileType) {
+      throw new AppError("Invalid action: Invalid file type", 400);
+    }
+
+    const key: string = `profile/${userId}/${crypto.randomUUID()}.${fileType.ext}`;
+    const file: UploadInput = { key: key, buffer: buffer, contentType: fileType.mime };
+    await this.storageProvider.upload(file);
+
+    let updatedUser;
+    try {
+      updatedUser = await this.userRepository.updateProfile(user.id, { profilePicPath: key });
+    } catch (error) {
+      await this.storageProvider.delete(key);
+      throw error;
+    }
+
+    if (!updatedUser) {
+      await this.storageProvider.delete(key);
+      throw new AppError("Invalid action: User not found", 404);
+    }
+
+    if (user.profilePicPath) {
+      try {
+        await this.storageProvider.delete(user.profilePicPath);
+      } catch (error) {
+        logger.warn("Failed to delete old profile picture", {
+          userId,
+          key: user.profilePicPath,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+
+    return toOwnProfile(updatedUser);
   }
 
   // private helpers
