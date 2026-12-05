@@ -1,4 +1,4 @@
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, NoSuchKey, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import type { StorageProvider, UploadInput } from "./storage.provider.js";
 
 export interface S3Config {
@@ -23,7 +23,6 @@ export class S3StorageProvider implements StorageProvider {
     }
 
     async upload(file: UploadInput): Promise<void> {
-
         const command = new PutObjectCommand({ Bucket: this.bucket, Key: file.key, ContentType: file.contentType, Body: file.buffer });
 
         await this.client.send(command);
@@ -33,5 +32,20 @@ export class S3StorageProvider implements StorageProvider {
         const command = new DeleteObjectCommand({ Bucket: this.bucket, Key: key });
 
         await this.client.send(command);
+    }
+
+    async download(key: string): Promise<Buffer | null> {
+        const command = new GetObjectCommand({ Bucket: this.bucket, Key: key });
+
+        try {
+            const response = await this.client.send(command);
+            if (!response.Body) throw new Error("S3 returned an empty body");
+
+            const bytes = await response.Body.transformToByteArray();
+            return Buffer.from(bytes);
+        } catch (error) {
+            if (error instanceof NoSuchKey) return null;
+            throw error;
+        }
     }
 }

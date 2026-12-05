@@ -29,5 +29,6 @@ userRouter.get("/me/requests", userController.getPendingRequests);
 userRouter.post("/me/requests/:id/accept", userController.acceptRequest);
 userRouter.delete("/me/requests/:id", userController.declineRequest);
 userRouter.get("/:id", userController.getProfile);
+userRouter.get("/:id/picture", userController.getProfilePicture);
 userRouter.post("/:id/follow", userController.follow);
 userRouter.delete("/:id/follow", userController.unfollow);

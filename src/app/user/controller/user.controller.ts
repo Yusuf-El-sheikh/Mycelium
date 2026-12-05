@@ -125,7 +125,7 @@ export class UserController {
 
     updateProfilePicture = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            if(!req.file || !req.file.buffer){
+            if (!req.file || !req.file.buffer) {
                 throw new AppError("Invalid action: No file uploaded", 400);
             }
             const profile = await this.userService.updateProfilePicture(req.user!.sub!, req.file.buffer);
@@ -134,4 +134,17 @@ export class UserController {
             next(error);
         }
     }
+
+    getProfilePicture = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const { id } = validateBody(userIdParamDto, req.params);
+            const { buffer, contentType } = await this.userService.getProfilePicture(id);
+
+            res.setHeader("Content-Type", contentType);
+            res.setHeader("Cache-Control", "private, max-age=3600");
+            res.status(200).send(buffer);
+        } catch (error) {
+            next(error);
+        }
+    };
 }

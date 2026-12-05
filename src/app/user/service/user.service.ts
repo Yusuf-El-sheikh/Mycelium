@@ -185,6 +185,27 @@ export class UserService {
     return toOwnProfile(updatedUser);
   }
 
+  async getProfilePicture(userId: string): Promise<{ buffer: Buffer; contentType: string }> {
+    const user = await this.findActiveOrThrow(userId);
+    if (!user.profilePicPath) throw new AppError("Invalid action: Image not found", 404);
+
+    const buffer = await this.storageProvider.download(user.profilePicPath);
+    if (!buffer) throw new AppError("Invalid action: Image not found", 404);
+
+    const fileType = await fileTypeFromBuffer(buffer);
+    let contentType: string;
+
+    if (fileType) {
+      contentType = fileType.mime;
+    }
+    
+    else {
+      contentType = "application/octet-stream";
+    }
+    
+    return { buffer: buffer, contentType: contentType };
+  }
+
   // private helpers
 
   private async findActiveOrThrow(userId: string) {

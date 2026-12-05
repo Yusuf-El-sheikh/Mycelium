@@ -7,4 +7,5 @@ export interface UploadInput {
 export interface StorageProvider {
     upload(file: UploadInput): Promise<void>;
     delete(key: string): Promise<void>;
+    download(key: string): Promise<Buffer | null>;
 }
