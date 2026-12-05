@@ -4,8 +4,21 @@ export interface UploadInput {
     contentType: string
 }
 
+export interface PresignedUploadInput {
+    key: string,
+    contentType: string,
+    expiryInSeconds: number,
+}
+
+export interface PresignedDownloadInput {
+    key: string,
+    expiryInSeconds: number,
+}
+
 export interface StorageProvider {
     upload(file: UploadInput): Promise<void>;
-    delete(key: string): Promise<void>;
     download(key: string): Promise<Buffer | null>;
+    presignedUpload(input: PresignedUploadInput): Promise<string>;
+    presignedDownload(input: PresignedDownloadInput): Promise<string>;
+    delete(key: string): Promise<void>;
 }

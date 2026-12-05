@@ -1,5 +1,6 @@
 import { DeleteObjectCommand, GetObjectCommand, NoSuchKey, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import type { StorageProvider, UploadInput } from "./storage.provider.js";
+import type { PresignedDownloadInput, PresignedUploadInput, StorageProvider, UploadInput } from "./storage.provider.js";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export interface S3Config {
     accessKeyId: string,
@@ -47,5 +48,15 @@ export class S3StorageProvider implements StorageProvider {
             if (error instanceof NoSuchKey) return null;
             throw error;
         }
+    }
+
+    async presignedUpload(input: PresignedUploadInput): Promise<string> {
+        const command = new PutObjectCommand({ Bucket: this.bucket, Key: input.key, ContentType: input.contentType});
+        return await getSignedUrl(this.client, command, {expiresIn: input.expiryInSeconds});
+    }
+
+    async presignedDownload(input: PresignedDownloadInput): Promise<string> {
+        const command = new GetObjectCommand({Bucket: this.bucket, Key: input.key,});
+        return await getSignedUrl(this.client, command, {expiresIn: input.expiryInSeconds});
     }
 }
