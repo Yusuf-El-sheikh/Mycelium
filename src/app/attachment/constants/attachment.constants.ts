@@ -13,5 +13,9 @@ export const MIME_EXTENSIONS = {
   "audio/ogg": "ogg",
 } as const;
 
+// attachment.constants.ts
+export type MimeType = keyof typeof MIME_EXTENSIONS;
 export const MAX_ATTACHMENTS = 10;
 export const MAX_ATTACHMENT_SIZE = 50 * 1024 * 1024; // placeholder
+export const PRESIGNED_UPLOAD_EXPIRY = 5 * 60;
+export const PRESIGNED_DOWNLOAD_EXPIRY = 60 * 60;

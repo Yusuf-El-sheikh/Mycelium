@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_ATTACHMENTS, MAX_ATTACHMENT_SIZE } from "./attachment.constants.js";
+import { MAX_ATTACHMENTS, MAX_ATTACHMENT_SIZE } from "../constants/attachment.constants.js";
 
 const size = z.number().int().positive().max(MAX_ATTACHMENT_SIZE);
 
