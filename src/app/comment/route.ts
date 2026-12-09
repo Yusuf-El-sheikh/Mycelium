@@ -9,6 +9,7 @@ import { UserRepository } from "../user/repository/user.repository.js";
 import { CommentRepository } from "./repository/comment.repository.js";
 import { CommentService } from "./service/comment.service.js";
 import { CommentController } from "./controller/comment.controller.js";
+import { PostService } from "../post/service/post.service.js";
 
 // temporary wiring, replaced when the DI library arrives
 const commentRepository = new CommentRepository();
@@ -16,7 +17,8 @@ const postRepository = new PostRepository();
 const userRepository = new UserRepository();
 const followRepository = new FollowRepository();
 const attachmentService = new AttachmentService(storageProvider);
-const commentService = new CommentService(commentRepository, postRepository, userRepository, followRepository, attachmentService);
+const postService = new PostService(postRepository, attachmentService, userRepository, followRepository);
+const commentService = new CommentService(commentRepository, postRepository, attachmentService, postService);
 const commentController = new CommentController(commentService);
 
 export const commentRouter = Router();

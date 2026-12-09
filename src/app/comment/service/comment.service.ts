@@ -1,26 +1,23 @@
 import { Types } from "mongoose";
 import { AppError } from "../../../lib/error/app.error.js";
 import type { AttachmentService } from "../../attachment/service/attachment.service.js";
-import { FollowStatus } from "../../follow/enum/follow.enum.js";
-import type { FollowRepository } from "../../follow/repository/follow.repository.js";
 import type { PostRepository } from "../../post/repository/post.repository.js";
-import type { UserRepository } from "../../user/repository/user.repository.js";
 import { toSkip } from "../../user/utils/user.utils.js";
 import type { CommentRepository } from "../repository/comment.repository.js";
 import type { CreateCommentDto, GetCommentsDto } from "../dto/comment.dto.js";
 import { toCommentResponse, toCreatedComment } from "../utils/comment.utils.js";
+import type { PostService } from "../../post/service/post.service.js";
 
 export class CommentService {
     constructor(
         private readonly commentRepository: CommentRepository,
         private readonly postRepository: PostRepository,
-        private readonly userRepository: UserRepository,
-        private readonly followRepository: FollowRepository,
         private readonly attachmentService: AttachmentService,
+        private readonly postService: PostService
     ) { }
 
     async createComment(userId: string, postId: string, dto: CreateCommentDto) {
-        const post = await this.findVisiblePost(userId, postId);
+        const post = await this.postService.findVisiblePost(userId, postId);
         if (!post.allowsComments) throw new AppError("Invalid action: Comments are disabled", 403);
 
         if (dto.parentCommentId) {
@@ -46,7 +43,7 @@ export class CommentService {
     }
 
     async getComments(viewerId: string, postId: string, dto: GetCommentsDto) {
-        await this.findVisiblePost(viewerId, postId);
+        await this.postService.findVisiblePost(viewerId, postId);
         const comments = await this.commentRepository.findByPost(
             postId, dto.parentCommentId, toSkip(dto.page, dto.limit), dto.limit,
         );
@@ -55,22 +52,5 @@ export class CommentService {
                 toCommentResponse(c, await this.attachmentService.getDownloads(c.attachmentsPaths)),
             ),
         );
-    }
-
-    // post exists, isn't deleted, and the viewer may see its author's content
-    private async findVisiblePost(viewerId: string, postId: string) {
-        const post = await this.postRepository.findOne({ _id: postId, isDeleted: false });
-        if (!post) throw new AppError("Invalid action: Post not found", 404);
-
-        const author = await this.userRepository.findActiveById(post.userId);
-        if (!author) throw new AppError("Invalid action: Post not found", 404);
-
-        if (author.isPrivate && post.userId.toString() !== viewerId) {
-            const follow = await this.followRepository.findFollow(viewerId, post.userId.toString());
-            if (follow?.status !== FollowStatus.ACCEPTED) {
-                throw new AppError("Invalid action: This account is private", 403);
-            }
-        }
-        return post;
     }
 }

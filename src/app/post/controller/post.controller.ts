@@ -27,4 +27,13 @@ export class PostController {
             next(error);
         }
     };
+
+    getOne = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const { id } = validateBody(userIdParamDto, req.params);
+            res.status(200).json(await this.postService.getPost(req.user!.sub!, id));
+        } catch (error) {
+            next(error);
+        }
+    };
 }

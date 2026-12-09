@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import type { AttachmentService } from "../../attachment/service/attachment.service.js";
-import type { CreatePostDto } from "../dto/post.dto.js";
+import type { CreatePostDto, UpdatePostDto } from "../dto/post.dto.js";
 import type { PostRepository } from "../repository/post.repository.js";
 import { toCreatedPost, toPostResponse } from "../utils/post.utils.js";
 import type { FollowRepository } from "../../follow/repository/follow.repository.js";
@@ -49,5 +49,40 @@ export class PostService {
                 toPostResponse(post, await this.attachmentService.getDownloads(post.attachmentsPaths)),
             ),
         );
+    }
+
+    async getPost(viewerId: string, postId: string) {
+        const post = await this.findVisiblePost(viewerId, postId);
+        return toPostResponse(post, await this.attachmentService.getDownloads(post.attachmentsPaths));
+    }
+
+    async updatePost(userId: string, postId: string, dto: UpdatePostDto) {
+        const post = await this.postRepository.findOne({ _id: postId, isDeleted: false });
+        if (!post) throw new AppError("Invalid action: Post not found", 404);
+        if (post.userId.toString() !== userId) throw new AppError("Invalid action: You do not own this post", 403);
+
+        const updated = await this.postRepository.findOneAndUpdate(
+            { _id: post._id, isDeleted: false },
+            { $set: dto },
+        );
+        if (!updated) throw new AppError("Invalid action: Post not found", 404);
+
+        return toPostResponse(updated, await this.attachmentService.getDownloads(updated.attachmentsPaths));
+    }
+
+    async findVisiblePost(viewerId: string, postId: string) {
+        const post = await this.postRepository.findOne({ _id: postId, isDeleted: false });
+        if (!post) throw new AppError("Invalid action: Post not found", 404);
+
+        const author = await this.userRepository.findActiveById(post.userId);
+        if (!author) throw new AppError("Invalid action: Post not found", 404);
+
+        if (author.isPrivate && post.userId.toString() !== viewerId) {
+            const follow = await this.followRepository.findFollow(viewerId, post.userId.toString());
+            if (follow?.status !== FollowStatus.ACCEPTED) {
+                throw new AppError("Invalid action: This account is private", 403);
+            }
+        }
+        return post;
     }
 }
