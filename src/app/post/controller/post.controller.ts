@@ -1,0 +1,30 @@
+import type { NextFunction, Request, Response } from "express";
+import { validateBody } from "../../../lib/validation/validation.js";
+import { paginationDto, userIdParamDto } from "../../user/dto/user.dto.js";
+import { createPostDto } from "../dto/post.dto.js";
+import type { PostService } from "../service/post.service.js";
+
+export class PostController {
+    constructor(private readonly postService: PostService) { }
+
+    create = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const dto = validateBody(createPostDto, req.body);
+            const post = await this.postService.createPost(req.user!.sub!, dto);
+            res.status(201).json(post);
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getUserPosts = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const { id } = validateBody(userIdParamDto, req.params);
+            const dto = validateBody(paginationDto, req.query);
+            const posts = await this.postService.getUserPosts(req.user!.sub!, id, dto);
+            res.status(200).json(posts);
+        } catch (error) {
+            next(error);
+        }
+    };
+}
