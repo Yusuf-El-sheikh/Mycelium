@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { validateBody } from "../../../lib/validation/validation.js";
 import { paginationDto, userIdParamDto } from "../../user/dto/user.dto.js";
-import { createPostDto } from "../dto/post.dto.js";
+import { createPostDto, updatePostDto } from "../dto/post.dto.js";
 import type { PostService } from "../service/post.service.js";
 
 export class PostController {
@@ -32,6 +32,16 @@ export class PostController {
         try {
             const { id } = validateBody(userIdParamDto, req.params);
             res.status(200).json(await this.postService.getPost(req.user!.sub!, id));
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    update = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const { id } = validateBody(userIdParamDto, req.params);
+            const dto = validateBody(updatePostDto, req.body);
+            res.status(200).json(await this.postService.updatePost(req.user!.sub!, id, dto));
         } catch (error) {
             next(error);
         }

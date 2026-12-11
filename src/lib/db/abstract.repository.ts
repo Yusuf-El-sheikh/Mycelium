@@ -1,4 +1,4 @@
-import type { UpdateQuery, QueryFilter, HydratedDocument, Model, UpdateResult, Types } from "mongoose";
+import type { UpdateQuery, QueryFilter, HydratedDocument, Model, UpdateResult, Types, DeleteResult } from "mongoose";
 export abstract class AbstractRepository<T> {
     constructor(protected readonly model: Model<T>) { }
 
@@ -28,5 +28,13 @@ export abstract class AbstractRepository<T> {
 
     async updateMany(filter: QueryFilter<T>, update: UpdateQuery<T>): Promise<UpdateResult> {
         return await this.model.updateMany(filter, update);
+    }
+
+    async deleteOne(filter: QueryFilter<T>): Promise<DeleteResult> {
+        return await this.model.deleteOne(filter);
+    }
+
+    async deleteMany(filter: QueryFilter<T>): Promise<DeleteResult> {
+        return await this.model.deleteMany(filter);
     }
 }

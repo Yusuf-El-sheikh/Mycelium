@@ -24,3 +24,4 @@ postRouter.use(guard);
 postRouter.post("/", idempotency(300), postController.create);
 postRouter.get("/user/:id", postController.getUserPosts);
 postRouter.get("/:id", postController.getOne);
+postRouter.patch("/:id", postController.update);
