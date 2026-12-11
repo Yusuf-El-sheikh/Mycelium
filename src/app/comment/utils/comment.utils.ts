@@ -17,6 +17,7 @@ export function toCreatedComment(c: CommentDoc, uploads: { key: string; uploadUr
 export function toCommentResponse(c: CommentDoc, attachments: { key: string; url: string }[]) {
     return {
         id: c._id.toString(),
+        postId: c.postId.toString(),
         userId: c.userId.toString(),
         parentCommentId: c.parentCommentId?.toString(),
         content: c.content,

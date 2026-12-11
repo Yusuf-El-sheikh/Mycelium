@@ -73,29 +73,22 @@ export class PostService {
     }
 
     async deletePost(userId: string, postId: string): Promise<void> {
-        //check post exists
         const post = await this.postRepository.findById(postId);
 
         if (!post) {
             throw new AppError("Invalid action: Post not found", 404);
         }
 
-        // check ownership
         if (post.userId.toString() !== userId) {
             throw new AppError("Invalid action: You do not own this post", 403);
         }
 
-        // posts exists now we must fetch all its attachments before deleting it
         const attachments: string[] = post.attachmentsPaths;
-
-        // now we must get all comments so we can get their attachments keys
         const commentAttachments = await this.commentRepository.find({ postId: post._id }, "attachmentsPaths");
 
-        // now we safely delete post and comments
         await this.commentRepository.deleteMany({ postId: post._id });
         await this.postRepository.deleteOne({ _id: post._id });
 
-        // flatten the comment attachments array of attachments
         const flatCommentsAttachments = commentAttachments.flatMap((value) => {
             return value.attachmentsPaths;
         });

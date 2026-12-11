@@ -1,8 +1,8 @@
-import { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
 import { validateBody } from "../../../lib/validation/validation.js";
 import { userIdParamDto } from "../../user/dto/user.dto.js";
 import { createCommentDto, getCommentsDto } from "../dto/comment.dto.js";
-import { CommentService } from "../service/comment.service.js";
+import type { CommentService } from "../service/comment.service.js";
 
 
 export class CommentController {
