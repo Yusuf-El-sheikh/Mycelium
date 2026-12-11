@@ -46,4 +46,15 @@ export class PostController {
             next(error);
         }
     };
+
+    remove = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            //validates the post id
+            const { id } = validateBody(userIdParamDto, req.params);
+            await this.postService.deletePost(req.user!.sub!, id);
+            res.status(204).send();
+        } catch (error) {
+            next(error);
+        }
+    }
 }

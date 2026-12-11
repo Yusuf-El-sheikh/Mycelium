@@ -17,7 +17,7 @@ const postRepository = new PostRepository();
 const userRepository = new UserRepository();
 const followRepository = new FollowRepository();
 const attachmentService = new AttachmentService(storageProvider);
-const postService = new PostService(postRepository, attachmentService, userRepository, followRepository);
+const postService = new PostService(postRepository, attachmentService, userRepository, followRepository, commentRepository);
 const commentService = new CommentService(commentRepository, postRepository, attachmentService, postService);
 const commentController = new CommentController(commentService);
 
