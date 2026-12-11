@@ -27,3 +27,6 @@ commentRouter.use(guard);
 
 commentRouter.post("/post/:id", idempotency(300), commentController.create);
 commentRouter.get("/post/:id", commentController.list);
+commentRouter.get("/:id", commentController.getOne);
+commentRouter.patch("/:id", commentController.update);
+commentRouter.delete("/:id", commentController.remove);

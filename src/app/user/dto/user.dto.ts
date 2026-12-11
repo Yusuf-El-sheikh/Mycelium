@@ -5,7 +5,7 @@ import { Gender } from "../enum/user.enum.js";
 // this also covers the parked "malformed id" problem: bad ids fail here with a 400
 export const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, "Invalid id");
 
-export const userIdParamDto = z.object({ id: objectIdSchema });
+export const idParamDto = z.object({ id: objectIdSchema });
 
 export const updateProfileDto = z
     .strictObject({

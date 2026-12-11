@@ -15,5 +15,10 @@ export const getCommentsDto = paginationDto.extend({
     parentCommentId: objectIdSchema.optional(),
 });
 
+export const updateCommentDto = z.strictObject({
+    content: z.string().trim().min(1).max(2000),
+});
+
+export type UpdateCommentDto = z.infer<typeof updateCommentDto>;
 export type CreateCommentDto = z.infer<typeof createCommentDto>;
 export type GetCommentsDto = z.infer<typeof getCommentsDto>;

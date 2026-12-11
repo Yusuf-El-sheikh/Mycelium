@@ -6,7 +6,7 @@ import {
     setPrivacyDto,
     paginationDto,
     searchDto,
-    userIdParamDto
+    idParamDto
 } from "../dto/user.dto.js";
 import { AppError } from "../../../lib/error/app.error.js";
 
@@ -65,7 +65,7 @@ export class UserController {
 
     getProfile = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            const { id } = validateBody(userIdParamDto, req.params)
+            const { id } = validateBody(idParamDto, req.params)
             const profile = await this.userService.getProfile(req.user!.sub!, id)
             res.status(200).json(profile);
         } catch (error) {
@@ -75,7 +75,7 @@ export class UserController {
 
     follow = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            const { id } = validateBody(userIdParamDto, req.params);
+            const { id } = validateBody(idParamDto, req.params);
             const result = await this.userService.follow(req.user!.sub!, id);
             res.status(201).json(result);
         } catch (error) {
@@ -85,7 +85,7 @@ export class UserController {
 
     unfollow = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            const { id } = validateBody(userIdParamDto, req.params);
+            const { id } = validateBody(idParamDto, req.params);
             await this.userService.unfollow(req.user!.sub!, id);
             res.status(204).send();
         } catch (error) {
@@ -105,7 +105,7 @@ export class UserController {
 
     acceptRequest = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            const { id } = validateBody(userIdParamDto, req.params);
+            const { id } = validateBody(idParamDto, req.params);
             await this.userService.acceptRequest(req.user!.sub!, id);
             res.status(204).send();
         } catch (error) {
@@ -115,7 +115,7 @@ export class UserController {
 
     declineRequest = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            const { id } = validateBody(userIdParamDto, req.params);
+            const { id } = validateBody(idParamDto, req.params);
             await this.userService.declineRequest(req.user!.sub!, id);
             res.status(204).send();
         } catch (error) {
@@ -137,7 +137,7 @@ export class UserController {
 
     getProfilePicture = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            const { id } = validateBody(userIdParamDto, req.params);
+            const { id } = validateBody(idParamDto, req.params);
             const { buffer, contentType } = await this.userService.getProfilePicture(id);
 
             res.setHeader("Content-Type", contentType);
