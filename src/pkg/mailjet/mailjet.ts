@@ -1,5 +1,8 @@
-import { Client } from "node-mailjet";
+import mailjet from "node-mailjet";
+import type { Client } from "node-mailjet";
 import type { MailProvider } from "../mail/mail.provider.js";
+
+const { Client: MailjetClient } = mailjet;
 
 export interface MailjetConfig {
   apiKey: string;
@@ -14,7 +17,7 @@ export class MailjetProvider implements MailProvider {
   private readonly fromName: string;
 
   constructor(config: MailjetConfig) {
-    this.client = new Client({
+    this.client = new MailjetClient({
       apiKey: config.apiKey,
       apiSecret: config.secretKey,
     });
@@ -26,16 +29,8 @@ export class MailjetProvider implements MailProvider {
     await this.client.post("send", { version: "v3.1" }).request({
       Messages: [
         {
-          From: {
-            Email: this.fromEmail,
-            Name: this.fromName,
-          },
-          To: [
-            {
-              Email: to,
-              Name: "You",
-            },
-          ],
+          From: { Email: this.fromEmail, Name: this.fromName },
+          To: [{ Email: to, Name: "You" }],
           Subject: subject,
           HTMLPart: html,
         },

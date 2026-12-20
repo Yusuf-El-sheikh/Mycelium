@@ -193,7 +193,7 @@ export class AuthService {
         // cooldown is set for every email, so behavior is identical either way
         await this.authRepository.setCooldown("reset", dto.email, OTP_RESEND_COOLDOWN);
 
-        const user = await this.userRepository.findByEmail(dto.email);
+        const user = await this.userRepository.findByEmail(dto.email, true);
         if (!user || !user.password) return;
 
         await this.issueOtp("reset", dto.email);
