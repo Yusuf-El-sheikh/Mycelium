@@ -1,3 +1,3 @@
-export interface MailProvider {
-  sendMail(to: string, subject: string, html: string): Promise<void>;
+export interface INotificationProvider {
+  sendMail(to: string, title: string, body: string): Promise<void>;
 }
