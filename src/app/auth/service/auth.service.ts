@@ -1,7 +1,7 @@
 // src/app/auth/service/auth.service.ts
 import { env } from "../../../lib/config/env.js";
 import { AppError } from "../../../lib/error/app.error.js";
-import type { INotificationProvider } from "../../../pkg/mail/mail.provider.js";
+import type { IMailProvider } from "../../../pkg/mail/mail.provider.js";
 import type { UserRepository } from "../../user/repository/user.repository.js";
 import type { AuthRepository, OtpPurpose } from "../repository/auth.repository.js";
 import type {
@@ -40,7 +40,7 @@ export class AuthService {
     constructor(
         private readonly userRepository: UserRepository,
         private readonly authRepository: AuthRepository,
-        private readonly mailProvider: INotificationProvider,
+        private readonly mailProvider: IMailProvider,
     ) { }
 
     // register / verify

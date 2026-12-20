@@ -1,8 +1,17 @@
 import { getMessaging } from "firebase-admin/messaging";
-import { INotificationProvider } from "../mail/mail.provider.js";
+import type { INotificationProvider } from "../notifications/push.notifications.provider.js";
 import { App, initializeApp, cert } from "firebase-admin/app";
-export interface FirebaseConfig {
 
+const DEAD_TOKEN_CODES = [
+    "messaging/registration-token-not-registered",
+    "messaging/invalid-registration-token",
+];
+
+
+export interface FirebaseConfig {
+    projectId: string
+    clientEmail: string
+    privateKey: string
 }
 
 export class FirebaseProvider implements INotificationProvider {
@@ -13,7 +22,7 @@ export class FirebaseProvider implements INotificationProvider {
         });
     }
 
-    async sendMail(to: string, title: string, body: string): Promise<void> {
+    async sendPush(to: string, title: string, body: string): Promise<boolean> {
         const message = {
             token: to,
             notification: {
@@ -22,6 +31,21 @@ export class FirebaseProvider implements INotificationProvider {
             }
         };
 
-        await getMessaging(this.client).send(message);
+        try {
+            await getMessaging(this.client).send(message);
+            return true;
+        } catch (error) {
+            if (
+                typeof error === "object" &&
+                error !== null &&
+                "code" in error &&
+                typeof error.code === "string"
+                && DEAD_TOKEN_CODES.includes(error.code)
+            ) {
+                return false;
+            }
+
+            throw error;
+        }
     }
 }

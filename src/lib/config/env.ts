@@ -30,6 +30,10 @@ const schema = z.object({
   S3_BUCKET: z.string().trim(),
   S3_ACCESS_KEY_ID: z.string().trim(),
   S3_SECRET_ACCESS_KEY: z.string().trim(),
+
+  FIREBASE_PROJECT_ID: z.string().trim(),
+  FIREBASE_CLIENT_EMAIL: z.string().trim(),
+  FIREBASE_PRIVATE_KEY: z.string().trim(),
 });
 
 const parsed = schema.parse(process.env); //check if process.env matches the schema
@@ -76,5 +80,13 @@ export const env = {
       accessKeyId: parsed.S3_ACCESS_KEY_ID,
       secret: parsed.S3_SECRET_ACCESS_KEY,
     },
+  },
+
+  firebase: {
+    pushNotification: {
+      projectId: parsed.FIREBASE_PROJECT_ID,
+      clientEmail: parsed.FIREBASE_CLIENT_EMAIL,
+      privateKey: parsed.FIREBASE_PRIVATE_KEY.replaceAll("\\n", "\n")
+    }
   },
 };
