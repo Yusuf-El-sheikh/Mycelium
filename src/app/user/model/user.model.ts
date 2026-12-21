@@ -23,7 +23,6 @@ const userSchema = new Schema<IUser>(
         isPrivate: { type: Boolean, default: false },
         followersCount: { type: Number, default: 0, min: 0 },
         followingCount: { type: Number, default: 0, min: 0 },
-        fcmToken: String,
         passwordChangedAt: Date,
         isDeleted: { type: Boolean, default: false },
     },

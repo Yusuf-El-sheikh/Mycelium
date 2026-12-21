@@ -14,7 +14,6 @@ export interface IUser {
   isPrivate: boolean;
   followersCount: number;
   followingCount: number;
-  fcmToken?: string;
   passwordChangedAt?: Date;
   isDeleted: boolean;
   createdAt?: Date;
